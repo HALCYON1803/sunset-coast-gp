@@ -3,7 +3,7 @@
 // same tables the game uses, rendered by the real renderer — the same seed
 // always gives the same frame.
 import { LAPS, DUSK_STAGES, PX_PER_KMH } from './config.js';
-import { trackLength, sampleAt } from './track.js';
+import { trackLength, sampleAt, indexAt } from './track.js';
 import { createRace, startRace, PHASE_TITLE, PHASE_COUNTDOWN, PHASE_RACE, PHASE_FINISH } from './race.js';
 import { addSkid, addPuff, clearFx } from './render.js';
 import { fmtTime } from './race.js';
@@ -17,7 +17,7 @@ function placeCarAt(car, frac, lateral, lap, speedKmh) {
   car.heading = s.heading;
   car.s = frac * trackLength;
   car.raceDist = lap * trackLength + frac * trackLength;
-  car.prevIndex = Math.floor((frac * trackLength) / (trackLength / 720)) % 720;
+  car.prevIndex = indexAt(frac * trackLength);
   car.lap = lap;
   car.lapDist = frac * trackLength;
   car.speed = speedKmh * PX_PER_KMH;

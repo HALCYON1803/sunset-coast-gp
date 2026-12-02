@@ -1,7 +1,7 @@
 // physics.js — car movement: throttle, braking, steering, drift, off-track
 // slowdown, boost pads, slipstream. One step per car per frame.
 import { PX_PER_KMH, ROAD_HALF } from './config.js';
-import { nearestOnTrack, sampleAt, boostPadAt, trackLength, trackSamples, SAMPLE_DS } from './track.js';
+import { nearestOnTrack, sampleAt, boostPadAt, trackLength, trackSamples, indexAt } from './track.js';
 
 export function makeCar(def, x, y, heading) {
   return {
@@ -113,7 +113,7 @@ export function stepCar(car, input, dt, gripMul) {
     const adv = Math.max(0, Math.cos(moveAngle - tangent) * car.speed * dt);
     car.raceDist = (car.raceDist || 0) + adv;
     car.s = (car.s + adv) % trackLength;
-    car.prevIndex = Math.floor(car.s / SAMPLE_DS) % 720;
+    car.prevIndex = indexAt(car.s);
   }
   car.lapDist = ((car.raceDist % trackLength) + trackLength) % trackLength;
   const frac = car.s / trackLength;

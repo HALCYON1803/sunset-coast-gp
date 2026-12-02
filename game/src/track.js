@@ -40,10 +40,22 @@ export const trackLength = (() => {
 
 export const SAMPLE_DS = trackLength / SAMPLES;
 
-export function sampleAt(dist) {
+// Samples are uniform in spline parameter, NOT in arc length (spacing runs
+// 1.8–9.3 px), so arc lookup must binary-search the cumulative arc table.
+export function indexAt(dist) {
   const d = ((dist % trackLength) + trackLength) % trackLength;
-  const idx = Math.floor(d / SAMPLE_DS) % SAMPLES;
-  return trackSamples[idx];
+  let lo = 0;
+  let hi = SAMPLES - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (trackSamples[mid].s <= d) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+export function sampleAt(dist) {
+  return trackSamples[indexAt(dist)];
 }
 
 export function pointAtFraction(frac) {
